@@ -1,0 +1,6 @@
+{
+  "name": "macOS Desktop 3D",
+  "description": "Interactive 3D macOS desktop experience built with React Three Fiber, GSAP, and Framer Motion.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,386 @@
+import { useCallback, useEffect, useState } from 'react';
+import { WallpaperScene } from './components/WallpaperScene';
+import { Navbar } from './components/Navbar';
+import { Dock } from './components/Dock';
+import { DesktopWorkspace } from './components/DesktopWorkspace';
+import {
+  MacCursor,
+  SpotlightModal,
+} from './components/DesktopOverlays';
+import { ControlCenter } from './components/control-center/ControlCenter';
+import { TabletHomeScreen } from './components/tablet/TabletHomeScreen';
+import { MobileHomeScreen } from './components/mobile/MobileHomeScreen';
+import { AppDetailModal } from './components/shared/AppDetailModal';
+import { LockScreenOverlay } from './components/shared/LockScreenOverlay';
+import { PortfolioApp } from './data/portfolio';
+import { useDesktopLayout } from './hooks/useDesktopLayout';
+
+export default function App() {
+  const [reducedMotion, setReducedMotion] = useState<boolean>(() => {
+    if (typeof window === 'undefined') return false;
+    return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  });
+
+  const [isMobile, setIsMobile] = useState<boolean>(() => {
+    if (typeof window === 'undefined') return false;
+    return window.matchMedia('(max-width: 767px)').matches;
+  });
+
+  const [isTabletOrMobile, setIsTabletOrMobile] = useState<boolean>(() => {
+    if (typeof window === 'undefined') return false;
+    return window.matchMedia('(max-width: 1024px)').matches;
+  });
+
+  const [activeMenu, setActiveMenu] = useState<string | null>(null);
+  const [spotlightOpen, setSpotlightOpen] = useState(false);
+  const [controlCenterOpen, setControlCenterOpen] = useState(false);
+  const [brightness, setBrightness] = useState(1.0);
+  const [openAppIds, setOpenAppIds] = useState<PortfolioApp['id'][]>([]);
+  const [minimizedAppIds, setMinimizedAppIds] = useState<PortfolioApp['id'][]>([]);
+  const [activeAppId, setActiveAppId] = useState<PortfolioApp['id'] | null>(null);
+  const [customWindow, setCustomWindow] = useState<{
+    title: string;
+    subtitle: string;
+  } | null>(null);
+
+  const [isFullScreen, setIsFullScreen] = useState(false);
+  const [topNavVisible, setTopNavVisible] = useState(true);
+  const [isLocked, setIsLocked] = useState(true);
+
+  const {
+    layout,
+    windowPos,
+    setWidgetPosition,
+    setAppPosition,
+    setWindowPosition,
+    resetLayout,
+  } = useDesktopLayout();
+
+  const [cursorState, setCursorState] = useState({
+    x: 0,
+    y: 0,
+    isDefaultPos: true,
+  });
+
+  useEffect(() => {
+    const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const onChange = (e: MediaQueryListEvent) => setReducedMotion(e.matches);
+    mq.addEventListener('change', onChange);
+    return () => mq.removeEventListener('change', onChange);
+  }, []);
+
+  useEffect(() => {
+    const mqMobile = window.matchMedia('(max-width: 767px)');
+    const mqTablet = window.matchMedia('(max-width: 1024px)');
+    const onMobileChange = (e: MediaQueryListEvent) => setIsMobile(e.matches);
+    const onTabletChange = (e: MediaQueryListEvent) => setIsTabletOrMobile(e.matches);
+    mqMobile.addEventListener('change', onMobileChange);
+    mqTablet.addEventListener('change', onTabletChange);
+    return () => {
+      mqMobile.removeEventListener('change', onMobileChange);
+      mqTablet.removeEventListener('change', onTabletChange);
+    };
+  }, []);
+
+  const toggleFullScreen = useCallback(() => {
+    setIsFullScreen((prev) => {
+      const next = !prev;
+      setTopNavVisible(!next);
+      if (next && !activeAppId && !customWindow) {
+        setActiveAppId('about');
+        setOpenAppIds((ids) => (ids.includes('about') ? ids : [...ids, 'about']));
+      }
+      return next;
+    });
+  }, [activeAppId, customWindow]);
+
+  const handleCloseWindow = useCallback(() => {
+    if (activeAppId) {
+      setOpenAppIds((prev) => prev.filter((id) => id !== activeAppId));
+      setMinimizedAppIds((prev) => prev.filter((id) => id !== activeAppId));
+    }
+    setActiveAppId(null);
+    setCustomWindow(null);
+    setIsFullScreen(false);
+    setTopNavVisible(true);
+  }, [activeAppId]);
+
+  const handleMinimizeWindow = useCallback(() => {
+    if (activeAppId) {
+      setMinimizedAppIds((prev) =>
+        prev.includes(activeAppId) ? prev : [...prev, activeAppId],
+      );
+    }
+    setActiveAppId(null);
+    setCustomWindow(null);
+    setIsFullScreen(false);
+    setTopNavVisible(true);
+  }, [activeAppId]);
+
+  const handleCloseTab = useCallback(
+    (tabId: PortfolioApp['id']) => {
+      setOpenAppIds((prev) => {
+        const next = prev.filter((id) => id !== tabId);
+        if (activeAppId === tabId) {
+          const nextActive = next.find((id) => !minimizedAppIds.includes(id)) ?? null;
+          setActiveAppId(nextActive);
+          if (!nextActive) {
+            setIsFullScreen(false);
+            setTopNavVisible(true);
+          }
+        }
+        return next;
+      });
+      setMinimizedAppIds((prev) => prev.filter((id) => id !== tabId));
+    },
+    [activeAppId, minimizedAppIds],
+  );
+
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setActiveMenu(null);
+        setSpotlightOpen(false);
+        setControlCenterOpen(false);
+        if (isFullScreen) {
+          setIsFullScreen(false);
+          setTopNavVisible(true);
+        } else {
+          setActiveAppId(null);
+          setCustomWindow(null);
+        }
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [isFullScreen]);
+
+  if (isMobile) {
+    return (
+      <>
+        <MobileHomeScreen
+          reducedMotion={reducedMotion}
+          brightness={brightness}
+          onBrightnessChange={setBrightness}
+        />
+        <LockScreenOverlay
+          locked={isLocked}
+          onUnlock={() => setIsLocked(false)}
+          reducedMotion={reducedMotion}
+        />
+      </>
+    );
+  }
+
+  if (isTabletOrMobile) {
+    return (
+      <>
+        <TabletHomeScreen
+          reducedMotion={reducedMotion}
+          brightness={brightness}
+          onBrightnessChange={setBrightness}
+        />
+        <LockScreenOverlay
+          locked={isLocked}
+          onUnlock={() => setIsLocked(false)}
+          reducedMotion={reducedMotion}
+        />
+      </>
+    );
+  }
+
+  const handleOpenApp = (app: PortfolioApp) => {
+    setActiveMenu(null);
+    setSpotlightOpen(false);
+    setControlCenterOpen(false);
+    setCustomWindow(null);
+    setOpenAppIds((prev) => (prev.includes(app.id) ? prev : [...prev, app.id]));
+    setMinimizedAppIds((prev) => prev.filter((id) => id !== app.id));
+    setActiveAppId(app.id);
+  };
+
+  const handleSelectTab = (id: PortfolioApp['id']) => {
+    setActiveMenu(null);
+    setSpotlightOpen(false);
+    setControlCenterOpen(false);
+    setCustomWindow(null);
+    setMinimizedAppIds((prev) => prev.filter((m) => m !== id));
+    setActiveAppId(id);
+  };
+
+  const handleMenuAction = (menu: string, action: string) => {
+    setActiveMenu(null);
+    setSpotlightOpen(false);
+    setControlCenterOpen(false);
+
+    if (
+      (menu === 'View' &&
+        (action === 'Enter Full Screen' || action === 'Exit Full Screen')) ||
+      (menu === 'Window' && action === 'Zoom')
+    ) {
+      toggleFullScreen();
+      return;
+    }
+
+    if (menu === 'Window' && action === 'Minimize') {
+      handleMinimizeWindow();
+      return;
+    }
+
+    if (menu === 'File' && action === 'Close Window') {
+      handleCloseWindow();
+      return;
+    }
+
+    if (
+      (menu === 'Window' && action === 'Reset Desktop Layout') ||
+      (menu === 'Help' && action === 'Reset Icons & Widgets')
+    ) {
+      resetLayout();
+      return;
+    }
+
+    if (menu === 'Finder') {
+      setCustomWindow(null);
+      setOpenAppIds((prev) => (prev.includes('about') ? prev : [...prev, 'about']));
+      setMinimizedAppIds((prev) => prev.filter((id) => id !== 'about'));
+      setActiveAppId('about');
+      return;
+    }
+
+    setActiveAppId(null);
+    setCustomWindow({
+      title: menu === 'Apple' ? 'About This Mac' : `${menu} — ${action}`,
+      subtitle:
+        menu === 'Apple'
+          ? 'Portfolio OS · React Three Fiber 3D Desktop Environment'
+          : `Selected "${action}" from the ${menu} menu.`,
+    });
+  };
+
+  const effectiveTopNavVisible =
+    !isFullScreen || topNavVisible || Boolean(activeMenu) || controlCenterOpen;
+
+  return (
+    <main
+      onClick={() => {
+        setActiveMenu(null);
+        setSpotlightOpen(false);
+        setControlCenterOpen(false);
+      }}
+      onPointerMove={(e) => {
+        if (e.pointerType === 'mouse') {
+          setCursorState({
+            x: e.clientX,
+            y: e.clientY,
+            isDefaultPos: false,
+          });
+          if (isFullScreen) {
+            if (e.clientY <= 18) {
+              setTopNavVisible(true);
+            } else if (e.clientY > 72 && !activeMenu && !controlCenterOpen) {
+              setTopNavVisible(false);
+            }
+          }
+        }
+      }}
+      className={`relative h-screen w-screen overflow-hidden ${
+        !cursorState.isDefaultPos ? 'custom-cursor-active' : ''
+      }`}
+    >
+      {/* 3D React Three Fiber macOS Gradient Wave Wallpaper */}
+      <WallpaperScene brightness={brightness} />
+
+      {/* Top macOS Menu Bar (auto-hides & slides down on top-edge hover in full-screen) */}
+      <Navbar
+        activeMenu={activeMenu}
+        onSelectMenu={(menu) => {
+          setSpotlightOpen(false);
+          setControlCenterOpen(false);
+          setActiveMenu(menu);
+        }}
+        onToggleSpotlight={() => {
+          setActiveMenu(null);
+          setControlCenterOpen(false);
+          setSpotlightOpen((prev) => !prev);
+        }}
+        onToggleControlCenter={() => {
+          setActiveMenu(null);
+          setSpotlightOpen(false);
+          setControlCenterOpen((prev) => !prev);
+        }}
+        onTriggerMenuAction={handleMenuAction}
+        reducedMotion={reducedMotion}
+        isFullScreen={isFullScreen}
+        topNavVisible={effectiveTopNavVisible}
+      />
+
+      {/* 5 Freely Draggable Desktop Widgets + 7 Freely Draggable Right-Aligned Desktop Apps */}
+      <DesktopWorkspace
+        layout={layout}
+        onWidgetMove={setWidgetPosition}
+        onAppMove={setAppPosition}
+        onOpenApp={handleOpenApp}
+        reducedMotion={reducedMotion}
+      />
+
+      {/* Bottom macOS 5-Icon Application Dock (stationary) */}
+      <Dock
+        openAppIds={openAppIds}
+        minimizedAppIds={minimizedAppIds}
+        activeAppId={activeAppId}
+        onOpenApp={handleOpenApp}
+        reducedMotion={reducedMotion}
+      />
+
+      {/* Interactive Overlays */}
+      <SpotlightModal
+        open={spotlightOpen}
+        onClose={() => setSpotlightOpen(false)}
+        onLaunchApp={handleOpenApp}
+        reducedMotion={reducedMotion}
+      />
+
+      <ControlCenter
+        open={controlCenterOpen}
+        variant="desktop"
+        onClose={() => setControlCenterOpen(false)}
+        brightness={brightness}
+        onBrightnessChange={setBrightness}
+        reducedMotion={reducedMotion}
+      />
+
+      {/* Desktop App Window (supports Close, Minimise to Dock, Drag, Tabs, and Website Full-Screen Scaling) */}
+      <AppDetailModal
+        appId={activeAppId}
+        customWindow={customWindow}
+        onClose={handleCloseWindow}
+        onMinimize={handleMinimizeWindow}
+        onToggleFullScreen={toggleFullScreen}
+        isDesktopMode
+        isFullScreen={isFullScreen}
+        topNavVisible={effectiveTopNavVisible}
+        openTabs={openAppIds}
+        onSelectTab={handleSelectTab}
+        onCloseTab={handleCloseTab}
+        windowPos={windowPos}
+        onWindowMove={setWindowPosition}
+        reducedMotion={reducedMotion}
+      />
+
+      {/* Transparent Lock Screen across Desktop (smooth unlock on click anywhere) */}
+      <LockScreenOverlay
+        locked={isLocked}
+        onUnlock={() => setIsLocked(false)}
+        reducedMotion={reducedMotion}
+      />
+
+      {/* macOS Pointer Cursor (always above lock screen, popups & menus) */}
+      <MacCursor
+        x={cursorState.x}
+        y={cursorState.y}
+        isDefaultPos={cursorState.isDefaultPos}
+      />
+    </main>
+  );
+}
