@@ -210,7 +210,7 @@ export const APP_RICH_CONTENT: Record<
         body: 'Pursuing MSc in Advanced Computer Science at the University of Leicester, backed by 2 years of testing and automation experience at Infosys Limited and 1+ year co-founding and developing at Ernyg.',
       },
       {
-        title: 'University of Leicester — MSc in Advanced Software Engineering',
+        title: 'University of Leicester — MSc in Advanced Computer Science',
         meta: '2025 – 2026 · 69.44% (Merit Class)',
         body: 'Leicester, UK. Delivered the live DataScrim esports data analytics dissertation client project with Uniworx.',
       },
