@@ -9,12 +9,12 @@ export const PORTFOLIO_APPS: PortfolioApp[] = [
   {
     id: 'works',
     label: 'Works',
-    description: 'Projects, GitHub, experience and technical work.',
+    description: 'Work experience at Ernyg, Automote, Infosys & featured projects.',
   },
   {
     id: 'about',
     label: 'About',
-    description: 'Profile, education, skills and CV.',
+    description: 'MSc graduate profile, education, and technical skills.',
   },
   {
     id: 'photos',
@@ -24,22 +24,22 @@ export const PORTFOLIO_APPS: PortfolioApp[] = [
   {
     id: 'maps',
     label: 'Maps',
-    description: 'Places lived, studied and travelled.',
+    description: 'Leicester, UK & Kerala, India — study and work bases.',
   },
   {
     id: 'contact',
     label: 'Contact',
-    description: 'Email, LinkedIn and social links.',
+    description: 'Email, phone, and LinkedIn details.',
   },
   {
     id: 'library',
     label: 'Library',
-    description: "Books, research and things I'm learning.",
+    description: 'Certifications, DataCamp AI Engineering & technical stack.',
   },
   {
     id: 'notes',
     label: 'Notes',
-    description: 'Thoughts, ideas and current interests.',
+    description: 'AI-assisted workflows, automation & engineering notes.',
   },
 ];
 
@@ -67,10 +67,13 @@ export const MOBILE_DOCK_IDS: PortfolioApp['id'][] = [
 
 export const PROFILE_DATA = {
   name: 'Aswin Sajan',
-  tagline: 'Software Developer | AI & ML Enthusiast',
-  availability: 'Available for projects',
-  avatar: '/src/assets/images/profile_portrait_1796579917563.jpg',
+  tagline: 'Graduate Software Engineer | React, TypeScript & AI',
+  availability: 'Open to graduate roles',
+  avatar: '/assets/profile/prof.jpeg',
 };
+
+export const CV_PDF_URL = '/assets/about/aswin_developer.pdf';
+export const CV_DOWNLOAD_FILENAME = 'Aswin_Sajan_CV.pdf';
 
 export interface MemoryItem {
   src: string;
@@ -116,23 +119,23 @@ export interface MilestoneItem {
 
 export const CALENDAR_MILESTONES: MilestoneItem[] = [
   {
-    year: '2026',
-    title: 'AI Safety Research',
-    detail: 'Alignment & Eval Harnesses',
+    year: '2025–26',
+    title: 'MSc Leicester · DataScrim',
+    detail: '69.44% Merit · Uniworx Project',
     accent: '#9B51E0',
     bg: '#EFE3FF',
   },
   {
-    year: '2025',
-    title: 'Portfolio OS',
-    detail: 'React Three Fiber & GSAP',
+    year: '2024–25',
+    title: 'Ernyg · Co-Founder',
+    detail: 'Full-Stack · 5+ Client Apps',
     accent: '#2B8AE2',
     bg: '#DCEEFF',
   },
   {
-    year: '2024',
-    title: 'BSc Graduation',
-    detail: 'Computer Science Honours',
+    year: '2021–24',
+    title: 'Infosys & Automote',
+    detail: 'QA Testing & n8n Automations',
     accent: '#34C759',
     bg: '#D4F8D4',
   },
@@ -140,19 +143,19 @@ export const CALENDAR_MILESTONES: MilestoneItem[] = [
 
 export const EXPLORING_TOPICS = [
   {
-    title: 'Currently exploring AI Safety & Alignment.',
-    subtitle: 'Mechanistic interpretability, scalable oversight & evals',
-    tag: 'Research',
+    title: 'AI Engineering (DataCamp)',
+    subtitle: 'LLM APIs, OpenRouter & AI-assisted development workflows',
+    tag: 'Learning',
   },
   {
-    title: 'Building real-time 3D web interfaces.',
-    subtitle: 'WebGL shaders, React Three Fiber & spatial motion',
-    tag: 'Engineering',
+    title: 'DataScrim · Esports Analytics',
+    subtitle: 'Next.js, Supabase RLS, Recharts & Grafana k6 load testing',
+    tag: 'Project',
   },
   {
-    title: 'Reading: Human Compatible',
-    subtitle: 'Stuart Russell · Provably beneficial AI systems',
-    tag: 'Reading',
+    title: 'AI-Assisted Dev Workflows',
+    subtitle: 'Cursor, Copilot, Antigravity & Claude Code for delivery & debugging',
+    tag: 'Tooling',
   },
 ];
 
@@ -164,42 +167,62 @@ export const APP_RICH_CONTENT: Record<
   }
 > = {
   works: {
-    heading: 'Selected Projects & Experience',
+    heading: 'Work Experience & Projects',
     items: [
       {
-        title: 'Spatial Portfolio OS',
-        meta: 'React Three Fiber · TypeScript · GSAP',
-        body: 'Cross-device macOS, iPadOS, and iOS desktop environment with real-time 3D rendering.',
+        title: 'Ernyg — Co-Founder & Full-Stack Developer',
+        meta: 'Nov 2024 – Aug 2025 · India',
+        body: 'Led frontend and UI development across 5+ client projects using React, Node.js, and TypeScript. Implemented secure user management and role-based admin access control, reducing manual administrative effort by ~30%.',
       },
       {
-        title: 'Alignment Evaluation Suite',
-        meta: 'Python · PyTorch · Open-Weight Models',
-        body: 'Automated red-teaming and mechanistic probing benchmark for instruction-tuned LLMs.',
+        title: 'Automote — Automation & Frontend Developer',
+        meta: 'May 2023 – Sep 2024 · India',
+        body: 'Designed end-to-end workflow automations with n8n, Zapier, Airtable, and HTTP webhooks. Built a centralised React monitoring dashboard saving internal teams 10+ hours/week in manual auditing and maintained third-party API integrations.',
       },
       {
-        title: 'GitHub & Open Source',
-        meta: 'Full-Stack & ML Tooling',
-        body: 'Contributor to developer tooling, visualization pipelines, and inference utilities.',
+        title: 'Infosys — Senior System Associate',
+        meta: 'Aug 2021 – Apr 2023 · India',
+        body: 'Cut deployment bug rates by 15% through web application integration testing prior to staging releases. Tracked 120+ critical production bugs in Jira within a 15-person Agile/Scrum global delivery team, meeting 100% of milestones.',
+      },
+      {
+        title: 'DataScrim — Esports Maths & Analytics Platform',
+        meta: 'MSc Project with Uniworx · Leicester, UK',
+        body: 'Built an end-to-end TypeScript/Next.js platform with PostgreSQL/Supabase (RLS & role protection), Google OAuth 2.0, Google Drive/Sheets APIs, OpenRouter LLM quiz generation, and Recharts. Validated 35+ concurrent users (<500ms p95, 0% failures) with Grafana k6 and Jest.',
+      },
+      {
+        title: 'Aoek (Association of Engineers Kerala)',
+        meta: 'Full Stack Development · 2025 · India',
+        body: 'Developed a cross-platform web and mobile app serving 2,500+ active members with JWT-based user management and RBAC. Led a zero-downtime migration of 15,000+ historical records from legacy MySQL to Neon PostgreSQL with 100% data integrity.',
+      },
+      {
+        title: 'Sarath Menon Films — Director Portfolio',
+        meta: 'Full Stack Development · 2024 · India',
+        body: 'Partnered with a developer to build a high-performance film director portfolio using Next.js and Tailwind CSS, cutting page load times by 40% via image optimization and SSR.',
       },
     ],
   },
   about: {
-    heading: 'Profile, Education & Skills',
+    heading: 'Profile, Education & Core Skills',
     items: [
       {
-        title: 'Software Developer | AI & ML Enthusiast',
-        meta: 'Leicester, UK',
-        body: 'Building thoughtful full-stack web software, interactive 3D graphics, and machine learning systems.',
+        title: 'Summary — Graduate Software Engineer',
+        meta: 'Leicester, UK · Expected Jan 2027',
+        body: 'Pursuing MSc in Advanced Computer Science at the University of Leicester, backed by 2 years of testing and automation experience at Infosys Limited and 1+ year co-founding and developing at Ernyg.',
       },
       {
-        title: 'Education — Computer Science (Hons)',
-        meta: 'University of Leicester',
-        body: 'Focused on machine learning, distributed systems, and human-computer interaction.',
+        title: 'University of Leicester — MSc in Advanced Software Engineering',
+        meta: '2025 – 2026 · 69.44% (Merit Class)',
+        body: 'Leicester, UK. Delivered the live DataScrim esports data analytics dissertation client project with Uniworx.',
       },
       {
-        title: 'Core Stack',
-        meta: 'TypeScript · React · Python · PyTorch · Three.js',
-        body: 'End-to-end product engineering from WebGL interfaces to scalable backend APIs.',
+        title: 'Don Bosco College — Bachelors in Computer Application',
+        meta: '2018 – 2021 · Upper Second-Class (2:1)',
+        body: 'Kerala, India. Built core foundations in programming, databases, and web application development.',
+      },
+      {
+        title: 'Technical Stack',
+        meta: 'Full-Stack · Databases · Cloud & QA',
+        body: 'JavaScript, TypeScript, Python, React, Redux, Next.js, Node.js, Express, FastAPI, MySQL, PostgreSQL, MongoDB, GraphQL, AWS (S3, EC2), Docker, CI/CD, Selenium WebDriver, Jest, Postman, and Jira.',
       },
     ],
   },
@@ -212,77 +235,92 @@ export const APP_RICH_CONTENT: Record<
     })),
   },
   maps: {
-    heading: 'Places Lived, Studied & Travelled',
+    heading: 'Locations — Study, Work & Delivery',
     items: [
       {
         title: 'Leicester, UK',
-        meta: 'Current Base · Study & Work',
-        body: 'Home city for university studies, software engineering, and research.',
+        meta: '2025 – Present · University of Leicester',
+        body: 'MSc studies in Advanced Computer Science / Software Engineering and live client delivery for Uniworx (DataScrim).',
       },
       {
-        title: 'London, UK',
-        meta: 'Tech & Food Trips',
-        body: 'Hackathons, ML meetups, and favorite ramen spots.',
+        title: 'Kerala, India',
+        meta: '2018 – 2025 · Don Bosco College & Aoek',
+        body: 'Completed BCA (Upper Second-Class 2:1) and built the Association of Engineers Kerala platform for 2,500+ members.',
       },
       {
-        title: 'Paris & Swiss Alps',
-        meta: 'Travel & Hiking',
-        body: 'Mountain ridge trails and European architectural photography.',
+        title: 'India · Global Delivery & Agency Work',
+        meta: '2021 – 2025 · Infosys, Automote & Ernyg',
+        body: 'Delivered enterprise QA across international time zones at Infosys, workflow automation at Automote, and 5+ client web apps at Ernyg.',
       },
     ],
   },
   contact: {
-    heading: 'Email, LinkedIn & Social Links',
+    heading: 'Contact & Profiles',
     items: [
       {
         title: 'Email',
-        meta: 'hello@aswinsajan.dev',
-        body: 'Open to software engineering roles, AI/ML collaborations, and freelance builds.',
+        meta: 'aswinsdavid@gmail.com',
+        body: 'Best way to reach me for graduate software engineering programmes, full-stack roles, and technical collaborations.',
+      },
+      {
+        title: 'Phone',
+        meta: '+44 7352681443',
+        body: 'UK mobile number for interviews and recruiter outreach.',
       },
       {
         title: 'LinkedIn',
-        meta: 'linkedin.com/in/aswinsajan',
-        body: 'Connect for experience history, endorsements, and technical updates.',
+        meta: 'Aswin Sajan · LinkedIn',
+        body: 'Connect for full experience history at Ernyg, Automote, and Infosys.',
       },
       {
-        title: 'GitHub',
-        meta: 'github.com/aswinsajan',
-        body: 'Explore repositories, experiments, and open-source contributions.',
+        title: 'Languages & Availability',
+        meta: 'English (Fluent) · Leicester, UK',
+        body: 'Open to graduate software engineering roles across the UK.',
       },
     ],
   },
   library: {
-    heading: "Books, Research & Things I'm Learning",
+    heading: 'Certifications, Courses & Technical Depth',
     items: [
       {
-        title: 'AI Safety & Alignment',
-        meta: 'Active Focus · 2026',
-        body: 'Studying mechanistic interpretability, representation engineering, and scalable oversight.',
+        title: 'AI Engineering (In Progress)',
+        meta: 'Certification · DataCamp',
+        body: 'Expanding practical AI engineering skills alongside LLM API integration and context-aware quiz generation.',
       },
       {
-        title: 'Human Compatible — Stuart Russell',
-        meta: 'Book · AI Foundations',
-        body: 'Designing objective-uncertain systems aligned with human preferences.',
+        title: 'Global Agile Developer Certificate',
+        meta: 'Certification · Infosys',
+        body: 'Agile/Scrum delivery across a 15-person global team, Jira defect tracking (120+ production bugs), and staging QA.',
       },
       {
-        title: 'Real-Time Rendering',
-        meta: 'Graphics & Shaders',
-        body: 'Physically-based rendering, post-processing, and WebGL optimization.',
+        title: 'Fundamentals of Digital Marketing',
+        meta: 'Certification · Google',
+        body: 'Foundational digital product positioning, analytics, and performance awareness.',
+      },
+      {
+        title: 'Cloud, DevOps & Testing Toolkit',
+        meta: 'AWS · Docker · k6 · Jest',
+        body: 'AWS (S3, EC2), Docker, Linux, Git, CI/CD pipelines, Grafana k6 load testing, Selenium WebDriver, Postman, and ServiceNow.',
       },
     ],
   },
   notes: {
-    heading: 'Thoughts, Ideas & Current Interests',
+    heading: 'Engineering Workflows & Current Focus',
     items: [
       {
-        title: 'Interfaces as Playgrounds',
-        meta: 'Design Note',
-        body: 'Software feels alive when spatial metaphors, typography, and motion work together without clutter.',
+        title: 'AI-Assisted Development Workflows',
+        meta: 'Cursor · Copilot · Antigravity · Claude Code',
+        body: 'Using modern AI coding assistants and IDEs for rapid code generation, review, and debugging while validating correctness with unit and load tests.',
       },
       {
-        title: 'Evaluating Reasoning Faithfulness',
-        meta: 'Research Note',
-        body: 'Testing whether chain-of-thought explanations reflect internal circuit activations.',
+        title: 'Automation & Observability',
+        meta: 'n8n · Zapier · React Dashboards',
+        body: 'Replacing repetitive manual auditing with webhook-driven automations and real-time React monitoring dashboards.',
+      },
+      {
+        title: 'Zero-Downtime Data Migrations & Security',
+        meta: 'MySQL → Neon PostgreSQL · Supabase RLS',
+        body: 'Experience migrating 15,000+ records with 100% integrity and enforcing multi-role access control via JWT and Row-Level Security.',
       },
     ],
   },

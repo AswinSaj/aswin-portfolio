@@ -1,7 +1,14 @@
 import { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
-import { Maximize2, Minimize2, Minus, X } from 'lucide-react';
-import { APP_RICH_CONTENT, MEMORIES_DATA, PORTFOLIO_APPS, PortfolioApp } from '../../data/portfolio';
+import { Download, ExternalLink, Eye, FileText, Maximize2, Minimize2, Minus, X } from 'lucide-react';
+import {
+  APP_RICH_CONTENT,
+  CV_DOWNLOAD_FILENAME,
+  CV_PDF_URL,
+  MEMORIES_DATA,
+  PORTFOLIO_APPS,
+  PortfolioApp,
+} from '../../data/portfolio';
 import { PortfolioIconArtwork } from './PortfolioIcons';
 import { clampDesktopPoint, Point2D } from '../../hooks/useDesktopLayout';
 
@@ -53,6 +60,7 @@ export function AppDetailModal({
   const windowRef = useRef<HTMLDivElement>(null);
   const [livePos, setLivePos] = useState<Point2D | null>(null);
   const [draggingWindow, setDraggingWindow] = useState(false);
+  const [aboutTab, setAboutTab] = useState<'overview' | 'pdf'>('overview');
 
   // Reset transient live drag position when entering full screen or closing
   useEffect(() => {
@@ -60,7 +68,10 @@ export function AppDetailModal({
       setLivePos(null);
       setDraggingWindow(false);
     }
-  }, [isFullScreen, isOpen]);
+    if (!isOpen || appId !== 'about') {
+      setAboutTab('overview');
+    }
+  }, [isFullScreen, isOpen, appId]);
 
   const handleTitleBarPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
     if (!isDesktopMode || isFullScreen) return;
@@ -285,14 +296,94 @@ export function AppDetailModal({
             </div>
           )}
 
+          {/* Inner Tabs inside About (Overview | CV PDF) */}
+          {appMeta?.id === 'about' && (
+            <div
+              role="tablist"
+              aria-label="About sections"
+              className="flex shrink-0 items-center justify-between gap-2 border-b border-black/10 bg-[#F5F5F7] px-4 py-1.5"
+            >
+              <div className="inline-flex rounded-lg bg-black/[0.06] p-0.5">
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={aboutTab === 'overview'}
+                  onClick={() => setAboutTab('overview')}
+                  className={`rounded-md px-3 py-1 text-[11.5px] font-medium transition-all ${
+                    aboutTab === 'overview'
+                      ? 'bg-white text-black shadow-xs'
+                      : 'text-black/60 hover:text-black'
+                  }`}
+                >
+                  Overview
+                </button>
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={aboutTab === 'pdf'}
+                  onClick={() => setAboutTab('pdf')}
+                  className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1 text-[11.5px] font-medium transition-all ${
+                    aboutTab === 'pdf'
+                      ? 'bg-white text-black shadow-xs'
+                      : 'text-black/60 hover:text-black'
+                  }`}
+                >
+                  <FileText className="h-3 w-3 text-black/65" aria-hidden="true" />
+                  <span>CV (PDF)</span>
+                </button>
+              </div>
+
+              {aboutTab === 'pdf' && (
+                <div className="flex items-center gap-1.5">
+                  <a
+                    href={CV_PDF_URL}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1 rounded-md border border-black/10 bg-white px-2.5 py-1 text-[11.5px] font-medium text-black transition-colors hover:bg-black/5 focus-visible:outline-2 focus-visible:outline-black"
+                  >
+                    <ExternalLink className="h-3 w-3" aria-hidden="true" />
+                    <span>Open</span>
+                  </a>
+                  <a
+                    href={CV_PDF_URL}
+                    download={CV_DOWNLOAD_FILENAME}
+                    className="inline-flex items-center gap-1 rounded-md bg-black/85 px-2.5 py-1 text-[11.5px] font-medium text-white transition-colors hover:bg-black focus-visible:outline-2 focus-visible:outline-black"
+                  >
+                    <Download className="h-3 w-3" aria-hidden="true" />
+                    <span>Download</span>
+                  </a>
+                </div>
+              )}
+            </div>
+          )}
+
           {/* Body */}
+          {appMeta?.id === 'about' && aboutTab === 'pdf' ? (
+            <div
+              className={`flex flex-col bg-[#F5F5F7] ${
+                isDesktopMode
+                  ? isFullScreen
+                    ? 'flex-1'
+                    : 'h-[min(560px,calc(78vh-118px))]'
+                  : 'h-[65vh]'
+              }`}
+            >
+              <iframe
+                src={`${CV_PDF_URL}#view=FitH`}
+                title="Aswin Sajan CV"
+                className="h-full w-full flex-1 border-0 bg-white"
+              />
+            </div>
+          ) : (
           <div
             className={`overflow-y-auto p-5 ${
               isDesktopMode
                 ? isFullScreen
                   ? 'flex-1 px-6 py-6 sm:px-10'
-                  : 'max-h-[calc(78vh-82px)]'
-                : 'max-h-[70vh]'
+                  : appMeta?.id === 'about'
+                    ? 'max-h-[calc(78vh-118px)]'
+                    : 'max-h-[calc(78vh-82px)]'
+                : 'max-h-[65vh]'
             }`}
           >
             <div className={isDesktopMode && isFullScreen ? 'mx-auto max-w-4xl' : ''}>
@@ -311,6 +402,56 @@ export function AppDetailModal({
                       </p>
                     </div>
                   </div>
+
+                  {appMeta.id === 'about' && (
+                    <div className="mb-3 rounded-xl border border-black/8 bg-[#F8F9FA] p-3">
+                      <div className="flex flex-wrap items-center justify-between gap-2.5">
+                        <div className="flex min-w-0 items-center gap-2.5">
+                          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-black/[0.06] text-black/75">
+                            <FileText className="h-4 w-4" aria-hidden="true" />
+                          </div>
+                          <div className="min-w-0">
+                            <div className="truncate text-[13.5px] font-semibold text-black">
+                              Curriculum Vitae (PDF)
+                            </div>
+                            <div className="truncate text-[11px] font-medium text-[#555555]">
+                              aswin_developer.pdf
+                            </div>
+                          </div>
+                        </div>
+
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          <button
+                            type="button"
+                            onClick={() => setAboutTab('pdf')}
+                            className="inline-flex items-center gap-1 rounded-lg border border-black/10 bg-white px-2.5 py-1 text-[11.5px] font-medium text-black transition-colors hover:bg-black/5 focus-visible:outline-2 focus-visible:outline-black"
+                          >
+                            <Eye className="h-3 w-3" aria-hidden="true" />
+                            <span>Preview</span>
+                          </button>
+
+                          <a
+                            href={CV_PDF_URL}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center gap-1 rounded-lg border border-black/10 bg-white px-2.5 py-1 text-[11.5px] font-medium text-black transition-colors hover:bg-black/5 focus-visible:outline-2 focus-visible:outline-black"
+                          >
+                            <ExternalLink className="h-3 w-3" aria-hidden="true" />
+                            <span>Open</span>
+                          </a>
+
+                          <a
+                            href={CV_PDF_URL}
+                            download={CV_DOWNLOAD_FILENAME}
+                            className="inline-flex items-center gap-1 rounded-lg bg-black/85 px-2.5 py-1 text-[11.5px] font-medium text-white transition-colors hover:bg-black focus-visible:outline-2 focus-visible:outline-black"
+                          >
+                            <Download className="h-3 w-3" aria-hidden="true" />
+                            <span>Download</span>
+                          </a>
+                        </div>
+                      </div>
+                    </div>
+                  )}
 
                   {appMeta.id === 'photos' && (
                     <div
@@ -376,6 +517,7 @@ export function AppDetailModal({
               )}
             </div>
           </div>
+          )}
         </motion.div>
       )}
     </AnimatePresence>
