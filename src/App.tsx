@@ -136,6 +136,35 @@ export default function App() {
     [activeAppId, minimizedAppIds],
   );
 
+  const handleUnlock = useCallback(() => {
+    setIsLocked(false);
+
+    if (typeof document === 'undefined' || (!isMobile && !isTabletOrMobile)) {
+      return;
+    }
+
+    const isStandalone =
+      window.matchMedia('(display-mode: standalone)').matches ||
+      (window.navigator as Navigator & { standalone?: boolean }).standalone === true;
+    if (isStandalone) return;
+
+    const rootEl = document.documentElement as HTMLElement & {
+      webkitRequestFullscreen?: () => Promise<void> | void;
+    };
+
+    try {
+      if (!document.fullscreenElement) {
+        if (rootEl.requestFullscreen) {
+          Promise.resolve(rootEl.requestFullscreen()).catch(() => {});
+        } else if (rootEl.webkitRequestFullscreen) {
+          Promise.resolve(rootEl.webkitRequestFullscreen()).catch(() => {});
+        }
+      }
+    } catch {
+      // Ignore browsers (like iOS Safari) that disallow element fullscreen
+    }
+  }, [isMobile, isTabletOrMobile]);
+
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
@@ -165,7 +194,7 @@ export default function App() {
         />
         <LockScreenOverlay
           locked={isLocked}
-          onUnlock={() => setIsLocked(false)}
+          onUnlock={handleUnlock}
           reducedMotion={reducedMotion}
         />
       </>
@@ -182,7 +211,7 @@ export default function App() {
         />
         <LockScreenOverlay
           locked={isLocked}
-          onUnlock={() => setIsLocked(false)}
+          onUnlock={handleUnlock}
           reducedMotion={reducedMotion}
         />
       </>

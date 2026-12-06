@@ -82,6 +82,10 @@ export function TabletHomeScreen({
   return (
     <div
       className="relative flex h-[100dvh] w-screen flex-col overflow-hidden"
+      style={{
+        paddingTop: 'env(safe-area-inset-top)',
+        paddingBottom: 'env(safe-area-inset-bottom)',
+      }}
       onClick={() => {
         if (controlPanelOpen) setControlPanelOpen(false);
         if (activeAppId) setActiveAppId(null);

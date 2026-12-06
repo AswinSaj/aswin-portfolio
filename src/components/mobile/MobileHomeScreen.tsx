@@ -89,7 +89,11 @@ export function MobileHomeScreen({
 
   return (
     <div
-      className="relative flex h-[100dvh] w-screen flex-col overflow-x-hidden overflow-y-auto px-[20px] pt-2 pb-3"
+      className="relative flex h-[100dvh] w-screen flex-col overflow-x-hidden overflow-y-auto px-[20px]"
+      style={{
+        paddingTop: 'max(8px, env(safe-area-inset-top))',
+        paddingBottom: 'max(12px, env(safe-area-inset-bottom))',
+      }}
       onClick={() => {
         if (controlPanelOpen) setControlPanelOpen(false);
         if (searchOpen) setSearchOpen(false);
