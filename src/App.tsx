@@ -38,6 +38,7 @@ export default function App() {
   const [openAppIds, setOpenAppIds] = useState<PortfolioApp['id'][]>([]);
   const [minimizedAppIds, setMinimizedAppIds] = useState<PortfolioApp['id'][]>([]);
   const [activeAppId, setActiveAppId] = useState<PortfolioApp['id'] | null>(null);
+  const [hasOpenedWorks, setHasOpenedWorks] = useState(false);
   const [customWindow, setCustomWindow] = useState<{
     title: string;
     subtitle: string;
@@ -94,35 +95,16 @@ export default function App() {
     });
   }, [activeAppId, customWindow]);
 
-  const handleCloseWindow = useCallback(() => {
-    if (activeAppId) {
-      setOpenAppIds((prev) => prev.filter((id) => id !== activeAppId));
-      setMinimizedAppIds((prev) => prev.filter((id) => id !== activeAppId));
-    }
-    setActiveAppId(null);
-    setCustomWindow(null);
-    setIsFullScreen(false);
-    setTopNavVisible(true);
-  }, [activeAppId]);
+  const [windowPositions, setWindowPositions] = useState<
+    Partial<Record<PortfolioApp['id'], { x: number; y: number }>>
+  >({});
 
-  const handleMinimizeWindow = useCallback(() => {
-    if (activeAppId) {
-      setMinimizedAppIds((prev) =>
-        prev.includes(activeAppId) ? prev : [...prev, activeAppId],
-      );
-    }
-    setActiveAppId(null);
-    setCustomWindow(null);
-    setIsFullScreen(false);
-    setTopNavVisible(true);
-  }, [activeAppId]);
-
-  const handleCloseTab = useCallback(
-    (tabId: PortfolioApp['id']) => {
+  const handleCloseApp = useCallback(
+    (id: PortfolioApp['id']) => {
       setOpenAppIds((prev) => {
-        const next = prev.filter((id) => id !== tabId);
-        if (activeAppId === tabId) {
-          const nextActive = next.find((id) => !minimizedAppIds.includes(id)) ?? null;
+        const next = prev.filter((item) => item !== id);
+        if (activeAppId === id) {
+          const nextActive = next.find((item) => !minimizedAppIds.includes(item)) ?? null;
           setActiveAppId(nextActive);
           if (!nextActive) {
             setIsFullScreen(false);
@@ -131,10 +113,52 @@ export default function App() {
         }
         return next;
       });
-      setMinimizedAppIds((prev) => prev.filter((id) => id !== tabId));
+      setMinimizedAppIds((prev) => prev.filter((item) => item !== id));
+      if (activeAppId === id) {
+        setIsFullScreen(false);
+        setTopNavVisible(true);
+      }
     },
     [activeAppId, minimizedAppIds],
   );
+
+  const handleMinimizeApp = useCallback(
+    (id: PortfolioApp['id']) => {
+      setMinimizedAppIds((prev) => (prev.includes(id) ? prev : [...prev, id]));
+      if (activeAppId === id) {
+        const nextActive =
+          openAppIds.find((item) => item !== id && !minimizedAppIds.includes(item)) ?? null;
+        setActiveAppId(nextActive);
+        setIsFullScreen(false);
+        setTopNavVisible(true);
+      }
+    },
+    [activeAppId, openAppIds, minimizedAppIds],
+  );
+
+  const handleCloseWindow = useCallback(() => {
+    if (customWindow) {
+      setCustomWindow(null);
+      setIsFullScreen(false);
+      setTopNavVisible(true);
+      return;
+    }
+    if (activeAppId) {
+      handleCloseApp(activeAppId);
+    }
+  }, [activeAppId, customWindow, handleCloseApp]);
+
+  const handleMinimizeWindow = useCallback(() => {
+    if (customWindow) {
+      setCustomWindow(null);
+      setIsFullScreen(false);
+      setTopNavVisible(true);
+      return;
+    }
+    if (activeAppId) {
+      handleMinimizeApp(activeAppId);
+    }
+  }, [activeAppId, customWindow, handleMinimizeApp]);
 
   const handleUnlock = useCallback(() => {
     setIsLocked(false);
@@ -223,6 +247,7 @@ export default function App() {
     setSpotlightOpen(false);
     setControlCenterOpen(false);
     setCustomWindow(null);
+    if (app.id === 'works') setHasOpenedWorks(true);
     setOpenAppIds((prev) => (prev.includes(app.id) ? prev : [...prev, app.id]));
     setMinimizedAppIds((prev) => prev.filter((id) => id !== app.id));
     setActiveAppId(app.id);
@@ -350,6 +375,7 @@ export default function App() {
         onWidgetMove={setWidgetPosition}
         onAppMove={setAppPosition}
         onOpenApp={handleOpenApp}
+        bounceWorks={!hasOpenedWorks}
         reducedMotion={reducedMotion}
       />
 
@@ -359,6 +385,7 @@ export default function App() {
         minimizedAppIds={minimizedAppIds}
         activeAppId={activeAppId}
         onOpenApp={handleOpenApp}
+        bounceWorks={!hasOpenedWorks}
         reducedMotion={reducedMotion}
       />
 
@@ -379,23 +406,58 @@ export default function App() {
         reducedMotion={reducedMotion}
       />
 
-      {/* Desktop App Window (supports Close, Minimise to Dock, Drag, Tabs, and Website Full-Screen Scaling) */}
-      <AppDetailModal
-        appId={activeAppId}
-        customWindow={customWindow}
-        onClose={handleCloseWindow}
-        onMinimize={handleMinimizeWindow}
-        onToggleFullScreen={toggleFullScreen}
-        isDesktopMode
-        isFullScreen={isFullScreen}
-        topNavVisible={effectiveTopNavVisible}
-        openTabs={openAppIds}
-        onSelectTab={handleSelectTab}
-        onCloseTab={handleCloseTab}
-        windowPos={windowPos}
-        onWindowMove={setWindowPosition}
-        reducedMotion={reducedMotion}
-      />
+      {/* Separate Desktop App Windows (each app opens in its own independent window) */}
+      {openAppIds
+        .filter((id) => !minimizedAppIds.includes(id))
+        .map((id, index) => {
+          const isFocused = activeAppId === id && !customWindow;
+          return (
+            <AppDetailModal
+              key={id}
+              appId={id}
+              onClose={() => handleCloseApp(id)}
+              onMinimize={() => handleMinimizeApp(id)}
+              onToggleFullScreen={() => {
+                setActiveAppId(id);
+                toggleFullScreen();
+              }}
+              isDesktopMode
+              isFullScreen={isFullScreen && isFocused}
+              topNavVisible={effectiveTopNavVisible}
+              windowPos={windowPositions[id] ?? null}
+              onWindowMove={(pos) =>
+                setWindowPositions((prev) => ({ ...prev, [id]: pos }))
+              }
+              zIndex={isFullScreen && isFocused ? 48 : isFocused ? 46 : 45}
+              onFocus={() => {
+                setCustomWindow(null);
+                setActiveAppId(id);
+              }}
+              cascadeIndex={index}
+              reducedMotion={reducedMotion}
+            />
+          );
+        })}
+
+      {customWindow && (
+        <AppDetailModal
+          appId={null}
+          customWindow={customWindow}
+          onClose={() => {
+            setCustomWindow(null);
+            setIsFullScreen(false);
+            setTopNavVisible(true);
+          }}
+          onToggleFullScreen={toggleFullScreen}
+          isDesktopMode
+          isFullScreen={isFullScreen}
+          topNavVisible={effectiveTopNavVisible}
+          windowPos={windowPos}
+          onWindowMove={setWindowPosition}
+          zIndex={47}
+          reducedMotion={reducedMotion}
+        />
+      )}
 
       {/* Transparent Lock Screen across Desktop (smooth unlock on click anywhere) */}
       <LockScreenOverlay

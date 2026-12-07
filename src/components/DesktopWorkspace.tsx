@@ -129,6 +129,7 @@ interface DesktopWorkspaceProps {
   onWidgetMove: (key: WidgetKey, pos: Point2D) => void;
   onAppMove: (id: PortfolioApp['id'], pos: Point2D) => void;
   onOpenApp: (app: PortfolioApp) => void;
+  bounceWorks?: boolean;
   reducedMotion: boolean;
 }
 
@@ -137,6 +138,7 @@ export function DesktopWorkspace({
   onWidgetMove,
   onAppMove,
   onOpenApp,
+  bounceWorks = false,
   reducedMotion,
 }: DesktopWorkspaceProps) {
   const { weather, refreshWithLocation } = useLeicesterWeather();
@@ -276,7 +278,11 @@ export function DesktopWorkspace({
             }}
             className="flex w-[76px] flex-col items-center gap-1 rounded-xl p-1 text-center focus-visible:outline-2 focus-visible:outline-white"
           >
-            <div className="h-[54px] w-[54px] overflow-hidden rounded-[13px] shadow-lg">
+            <div
+              className={`h-[54px] w-[54px] overflow-hidden rounded-[13px] shadow-lg ${
+                app.id === 'works' && bounceWorks && !reducedMotion ? 'macos-works-bounce' : ''
+              }`}
+            >
               <PortfolioIconArtwork id={app.id} />
             </div>
             <span className="text-[12px] font-medium leading-[1.2] text-white drop-shadow-[0_1px_2px_rgba(0,0,0,0.65)]">

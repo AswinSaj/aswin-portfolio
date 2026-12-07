@@ -74,6 +74,7 @@ export const PROFILE_DATA = {
 
 export const CV_PDF_URL = '/assets/about/aswin_developer.pdf';
 export const CV_DOWNLOAD_FILENAME = 'Aswin_Sajan_CV.pdf';
+export const WORKS_LIVE_URL = 'https://aswins-portfolio.vercel.app/';
 
 export interface MemoryItem {
   src: string;

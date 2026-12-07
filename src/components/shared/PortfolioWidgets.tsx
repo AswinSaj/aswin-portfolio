@@ -436,16 +436,12 @@ export function CurrentlyExploringWidgetCard({
         if (e.key === 'Enter' || e.key === ' ') onClick?.();
       }}
       aria-label={topic.title}
-      className={`flex h-full w-full cursor-pointer flex-col justify-between rounded-[20px] text-left text-white shadow-lg transition-transform active:scale-[0.99] focus-visible:outline-2 focus-visible:outline-white ${
+      className={`flex h-full w-full cursor-pointer flex-col justify-between rounded-[20px] bg-white text-left text-black shadow-lg transition-transform active:scale-[0.99] focus-visible:outline-2 focus-visible:outline-white ${
         compact ? 'px-3 py-2.5' : 'p-3.5'
       }`}
-      style={{
-        background: 'linear-gradient(135deg, #061A4D 0%, #0D358C 55%, #1A56DB 100%)',
-        border: '1px solid rgba(255, 255, 255, 0.16)',
-      }}
     >
       <div className="flex items-center justify-between gap-2">
-        <div className="flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-wider text-[#93C5FD]">
+        <div className="flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-wider text-[#007AFF]">
           <Sparkles className="h-3 w-3" aria-hidden="true" />
           <span>Currently exploring</span>
         </div>
@@ -457,7 +453,7 @@ export function CurrentlyExploringWidgetCard({
             e.stopPropagation();
             setTopicIdx((prev) => (prev + 1) % EXPLORING_TOPICS.length);
           }}
-          className="flex items-center gap-0.5 rounded-md bg-white/12 px-1.5 py-0.5 text-[10px] text-white/90 hover:bg-white/22"
+          className="flex items-center gap-0.5 rounded-md bg-black/[0.06] px-1.5 py-0.5 text-[10px] font-medium text-[#333333] hover:bg-black/10"
         >
           <span>{topic.tag}</span>
           <ChevronRight className="h-3 w-3" aria-hidden="true" />
@@ -466,13 +462,13 @@ export function CurrentlyExploringWidgetCard({
 
       <div className={compact ? 'mt-1' : 'mt-1.5'}>
         <div
-          className={`truncate font-semibold leading-[1.25] text-white ${
+          className={`truncate font-semibold leading-[1.25] text-black ${
             compact ? 'text-[12px]' : 'text-[12.5px]'
           }`}
         >
           {topic.title}
         </div>
-        <div className="mt-0.5 truncate text-[10px] leading-[1.25] text-white/75">
+        <div className="mt-0.5 truncate text-[10px] leading-[1.25] text-[#555555]">
           {topic.subtitle}
         </div>
       </div>

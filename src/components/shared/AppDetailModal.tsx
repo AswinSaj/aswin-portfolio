@@ -8,6 +8,7 @@ import {
   MEMORIES_DATA,
   PORTFOLIO_APPS,
   PortfolioApp,
+  WORKS_LIVE_URL,
 } from '../../data/portfolio';
 import { PortfolioIconArtwork } from './PortfolioIcons';
 import { clampDesktopPoint, Point2D } from '../../hooks/useDesktopLayout';
@@ -22,18 +23,19 @@ interface AppDetailModalProps {
   topNavVisible?: boolean;
   onToggleFullScreen?: () => void;
   onMinimize?: () => void;
-  openTabs?: PortfolioApp['id'][];
-  onSelectTab?: (id: PortfolioApp['id']) => void;
-  onCloseTab?: (id: PortfolioApp['id']) => void;
   windowPos?: Point2D | null;
   onWindowMove?: (pos: Point2D) => void;
+  zIndex?: number;
+  onFocus?: () => void;
+  cascadeIndex?: number;
 }
 
-function getCenteredWindowPos(width = 580, height = 480): Point2D {
+function getCenteredWindowPos(width = 580, height = 480, cascadeIndex = 0): Point2D {
   if (typeof window === 'undefined') return { x: 240, y: 90 };
+  const offset = (cascadeIndex % 5) * 24;
   return {
-    x: Math.max(16, Math.round((window.innerWidth - width) / 2)),
-    y: Math.max(46, Math.round((window.innerHeight - height) / 2)),
+    x: Math.max(16, Math.round((window.innerWidth - width) / 2) + offset),
+    y: Math.max(46, Math.round((window.innerHeight - height) / 2) + offset),
   };
 }
 
@@ -47,11 +49,11 @@ export function AppDetailModal({
   topNavVisible = true,
   onToggleFullScreen,
   onMinimize,
-  openTabs = [],
-  onSelectTab,
-  onCloseTab,
   windowPos = null,
   onWindowMove,
+  zIndex = 45,
+  onFocus,
+  cascadeIndex = 0,
 }: AppDetailModalProps) {
   const appMeta = appId ? PORTFOLIO_APPS.find((a) => a.id === appId) : null;
   const content = appId ? APP_RICH_CONTENT[appId] : null;
@@ -81,7 +83,7 @@ export function AppDetailModal({
     const rect = windowRef.current?.getBoundingClientRect();
     const winW = rect?.width ?? 580;
     const winH = rect?.height ?? 460;
-    const basePos = livePos ?? windowPos ?? getCenteredWindowPos(winW, winH);
+    const basePos = livePos ?? windowPos ?? getCenteredWindowPos(winW, winH, cascadeIndex);
     const startX = e.clientX;
     const startY = e.clientY;
     let moved = false;
@@ -120,7 +122,7 @@ export function AppDetailModal({
   };
 
   // Compute desktop window geometry so normal -> full screen scales smoothly across 100% of the website
-  const desktopWinPos = livePos ?? windowPos ?? getCenteredWindowPos(580, 480);
+  const desktopWinPos = livePos ?? windowPos ?? getCenteredWindowPos(580, 480, cascadeIndex);
   const desktopContainerStyle: React.CSSProperties = isDesktopMode
     ? isFullScreen
       ? {
@@ -131,7 +133,7 @@ export function AppDetailModal({
           maxHeight: '100vh',
           borderRadius: '0px',
           border: '1px solid rgba(0, 0, 0, 0.08)',
-          zIndex: 45,
+          zIndex,
           transition: reducedMotion
             ? 'none'
             : 'left 0.4s cubic-bezier(0.22, 1, 0.36, 1), top 0.32s cubic-bezier(0.22, 1, 0.36, 1), width 0.4s cubic-bezier(0.22, 1, 0.36, 1), height 0.4s cubic-bezier(0.22, 1, 0.36, 1), border-radius 0.36s cubic-bezier(0.22, 1, 0.36, 1)',
@@ -144,7 +146,7 @@ export function AppDetailModal({
           maxHeight: '78vh',
           borderRadius: '16px',
           border: '1px solid rgba(0, 0, 0, 0.14)',
-          zIndex: 45,
+          zIndex,
           transition:
             draggingWindow || reducedMotion
               ? 'none'
@@ -153,9 +155,6 @@ export function AppDetailModal({
     : {
         border: '1px solid rgba(0, 0, 0, 0.14)',
       };
-
-  const showWindowTabs =
-    isDesktopMode && Boolean(appMeta) && openTabs.length > 0 && Boolean(onSelectTab);
 
   return (
     <AnimatePresence>
@@ -170,6 +169,7 @@ export function AppDetailModal({
               : { opacity: 0, scale: 0.88, y: isDesktopMode ? 48 : 10 }
           }
           transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+          onPointerDown={() => onFocus?.()}
           onClick={(e) => e.stopPropagation()}
           role="dialog"
           aria-label={appMeta?.label ?? customWindow?.title ?? 'Window'}
@@ -248,54 +248,6 @@ export function AppDetailModal({
             </button>
           </div>
 
-          {/* macOS Window Tab Strip inside the opened App Window (when tabs are open on desktop) */}
-          {showWindowTabs && (
-            <div
-              role="tablist"
-              aria-label="Opened App Tabs"
-              className="dock-scroll flex shrink-0 items-center gap-1 overflow-x-auto border-b border-black/10 bg-[#ECECEE] px-3 py-1.5"
-            >
-              {openTabs.map((tabId) => {
-                const tabApp = PORTFOLIO_APPS.find((a) => a.id === tabId);
-                if (!tabApp) return null;
-                const isActiveTab = tabId === appId;
-                return (
-                  <div
-                    key={tabId}
-                    role="tab"
-                    aria-selected={isActiveTab}
-                    onClick={() => onSelectTab?.(tabId)}
-                    className={`group flex h-[28px] min-w-[100px] max-w-[160px] flex-1 cursor-pointer items-center justify-between gap-1.5 rounded-lg px-2.5 text-[12px] font-medium transition-colors ${
-                      isActiveTab
-                        ? 'bg-white text-black shadow-sm'
-                        : 'text-black/65 hover:bg-black/6 hover:text-black'
-                    }`}
-                  >
-                    <span className="flex min-w-0 items-center gap-1.5">
-                      <span className="h-4 w-4 shrink-0 overflow-hidden rounded-[4px]">
-                        <PortfolioIconArtwork id={tabApp.id} />
-                      </span>
-                      <span className="truncate">{tabApp.label}</span>
-                    </span>
-                    {onCloseTab && (
-                      <button
-                        type="button"
-                        aria-label={`Close ${tabApp.label} tab`}
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          onCloseTab(tabId);
-                        }}
-                        className="flex h-4 w-4 shrink-0 items-center justify-center rounded-full text-black/45 hover:bg-black/10 hover:text-black"
-                      >
-                        <X className="h-2.5 w-2.5" aria-hidden="true" />
-                      </button>
-                    )}
-                  </div>
-                );
-              })}
-            </div>
-          )}
-
           {/* Inner Tabs inside About (Overview | CV PDF) */}
           {appMeta?.id === 'about' && (
             <div
@@ -358,19 +310,30 @@ export function AppDetailModal({
           )}
 
           {/* Body */}
-          {appMeta?.id === 'about' && aboutTab === 'pdf' ? (
+          {(appMeta?.id === 'about' && aboutTab === 'pdf') ||
+          appMeta?.id === 'works' ? (
             <div
               className={`flex flex-col bg-[#F5F5F7] ${
                 isDesktopMode
                   ? isFullScreen
                     ? 'flex-1'
-                    : 'h-[min(560px,calc(78vh-118px))]'
+                    : appMeta?.id === 'about'
+                      ? 'h-[min(560px,calc(78vh-82px))]'
+                      : 'h-[min(560px,calc(78vh-44px))]'
                   : 'h-[65vh]'
               }`}
             >
               <iframe
-                src={`${CV_PDF_URL}#view=FitH`}
-                title="Aswin Sajan CV"
+                src={
+                  appMeta?.id === 'works'
+                    ? WORKS_LIVE_URL
+                    : `${CV_PDF_URL}#view=FitH`
+                }
+                title={
+                  appMeta?.id === 'works'
+                    ? 'Aswin Sajan — Works Portfolio'
+                    : 'Aswin Sajan CV'
+                }
                 className="h-full w-full flex-1 border-0 bg-white"
               />
             </div>
@@ -381,8 +344,8 @@ export function AppDetailModal({
                 ? isFullScreen
                   ? 'flex-1 px-6 py-6 sm:px-10'
                   : appMeta?.id === 'about'
-                    ? 'max-h-[calc(78vh-118px)]'
-                    : 'max-h-[calc(78vh-82px)]'
+                    ? 'max-h-[calc(78vh-82px)]'
+                    : 'max-h-[calc(78vh-44px)]'
                 : 'max-h-[65vh]'
             }`}
           >

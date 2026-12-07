@@ -8,6 +8,7 @@ interface DockProps {
   minimizedAppIds?: PortfolioApp['id'][];
   activeAppId?: PortfolioApp['id'] | null;
   onOpenApp: (app: PortfolioApp) => void;
+  bounceWorks?: boolean;
   reducedMotion: boolean;
 }
 
@@ -16,6 +17,7 @@ export function Dock({
   minimizedAppIds = [],
   activeAppId = null,
   onOpenApp,
+  bounceWorks = false,
   reducedMotion,
 }: DockProps) {
   const [hoveredId, setHoveredId] = useState<string | null>(null);
@@ -84,7 +86,9 @@ export function Dock({
                 }
                 whileTap={reducedMotion ? undefined : { scale: 0.95 }}
                 transition={{ duration: 0.15, ease: 'easeOut' }}
-                className="relative flex h-[50px] w-[50px] shrink-0 items-center justify-center rounded-[12px] focus-visible:outline-2 focus-visible:outline-white"
+                className={`relative flex h-[50px] w-[50px] shrink-0 items-center justify-center rounded-[12px] focus-visible:outline-2 focus-visible:outline-white ${
+                  app.id === 'works' && bounceWorks && !reducedMotion ? 'macos-works-bounce' : ''
+                }`}
               >
                 <PortfolioIconArtwork id={app.id} />
               </motion.button>

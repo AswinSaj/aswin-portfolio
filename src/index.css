@@ -48,6 +48,29 @@
   cursor: none !important;
 }
 
+@keyframes macos-dock-bounce {
+  0%, 58%, 100% {
+    transform: translateY(0);
+  }
+  66% {
+    transform: translateY(-10px);
+  }
+  73% {
+    transform: translateY(0);
+  }
+  80% {
+    transform: translateY(-5px);
+  }
+  87% {
+    transform: translateY(0);
+  }
+}
+
+.macos-works-bounce {
+  animation: macos-dock-bounce 2.6s cubic-bezier(0.28, 0.84, 0.42, 1) infinite;
+  will-change: transform;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

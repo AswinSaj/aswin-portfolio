@@ -38,6 +38,12 @@ export function TabletHomeScreen({
 
   const [controlPanelOpen, setControlPanelOpen] = useState(false);
   const [activeAppId, setActiveAppId] = useState<PortfolioApp['id'] | null>(null);
+  const [hasOpenedWorks, setHasOpenedWorks] = useState(false);
+
+  const openApp = (id: PortfolioApp['id']) => {
+    if (id === 'works') setHasOpenedWorks(true);
+    setActiveAppId(id);
+  };
 
   const dockApps = TABLET_DOCK_IDS.map((id) =>
     PORTFOLIO_APPS.find((a) => a.id === id)!,
@@ -244,11 +250,15 @@ export function TabletHomeScreen({
               whileTap={reducedMotion ? undefined : { scale: 0.95 }}
               onClick={(e) => {
                 e.stopPropagation();
-                setActiveAppId(app.id);
+                openApp(app.id);
               }}
               className="flex flex-col items-center justify-center gap-1.5 text-center text-white focus-visible:outline-2 focus-visible:outline-white"
             >
-              <div className="h-[62px] w-[62px] shrink-0 overflow-hidden rounded-[15px] shadow-md">
+              <div
+                className={`h-[62px] w-[62px] shrink-0 overflow-hidden rounded-[15px] shadow-md ${
+                  app.id === 'works' && !hasOpenedWorks && !reducedMotion ? 'macos-works-bounce' : ''
+                }`}
+              >
                 <PortfolioIconArtwork id={app.id} />
               </div>
               <span className="truncate text-[12px] font-normal leading-[1.2] text-white">
@@ -290,9 +300,11 @@ export function TabletHomeScreen({
                 transition={{ duration: 0.15, ease: 'easeOut' }}
                 onClick={(e) => {
                   e.stopPropagation();
-                  setActiveAppId(app.id);
+                  openApp(app.id);
                 }}
-                className="h-[66px] w-[66px] shrink-0 overflow-hidden rounded-[16px] shadow-md focus-visible:outline-2 focus-visible:outline-white"
+                className={`h-[66px] w-[66px] shrink-0 overflow-hidden rounded-[16px] shadow-md focus-visible:outline-2 focus-visible:outline-white ${
+                  app.id === 'works' && !hasOpenedWorks && !reducedMotion ? 'macos-works-bounce' : ''
+                }`}
               >
                 <PortfolioIconArtwork id={app.id} />
               </motion.button>
