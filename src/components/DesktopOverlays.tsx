@@ -1,25 +1,48 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { Search, X } from 'lucide-react';
 import { PORTFOLIO_APPS, PortfolioApp } from '../data/portfolio';
 import { PortfolioIconArtwork } from './shared/PortfolioIcons';
 
 interface MacCursorProps {
-  x: number;
-  y: number;
-  isDefaultPos: boolean;
+  hidden?: boolean;
 }
 
-export function MacCursor({ x, y, isDefaultPos }: MacCursorProps) {
+export function MacCursor({ hidden = false }: MacCursorProps) {
+  const cursorRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    let activated = false;
+
+    const onPointerMove = (e: PointerEvent) => {
+      if (e.pointerType !== 'mouse') return;
+      if (!activated) {
+        activated = true;
+        document.body.classList.add('custom-cursor-active');
+      }
+      const el = cursorRef.current;
+      if (el) {
+        el.style.left = '0px';
+        el.style.top = '0px';
+        el.style.transform = `translate3d(${e.clientX}px, ${e.clientY}px, 0)`;
+      }
+    };
+
+    window.addEventListener('pointermove', onPointerMove, { passive: true });
+    return () => {
+      window.removeEventListener('pointermove', onPointerMove);
+      document.body.classList.remove('custom-cursor-active');
+    };
+  }, []);
+
   return (
     <div
+      ref={cursorRef}
       aria-hidden="true"
-      className="pointer-events-none fixed z-[9999] hidden sm:block"
-      style={
-        isDefaultPos
-          ? { left: '31.7%', top: '88.6%' }
-          : { left: `${x}px`, top: `${y}px` }
-      }
+      className={`pointer-events-none fixed z-[9999] hidden sm:block ${
+        hidden ? 'opacity-0' : 'opacity-100'
+      }`}
+      style={{ left: '31.7%', top: '88.6%', willChange: 'transform' }}
     >
       <svg width="20" height="24" viewBox="0 0 20 24" fill="none">
         <path

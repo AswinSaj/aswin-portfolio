@@ -1,19 +1,28 @@
-import { useCallback, useEffect, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useState } from 'react';
 import { WallpaperScene } from './components/WallpaperScene';
 import { Navbar } from './components/Navbar';
 import { Dock } from './components/Dock';
 import { DesktopWorkspace } from './components/DesktopWorkspace';
-import {
-  MacCursor,
-  SpotlightModal,
-} from './components/DesktopOverlays';
-import { ControlCenter } from './components/control-center/ControlCenter';
+import { MacCursor } from './components/DesktopOverlays';
 import { TabletHomeScreen } from './components/tablet/TabletHomeScreen';
 import { MobileHomeScreen } from './components/mobile/MobileHomeScreen';
-import { AppDetailModal } from './components/shared/AppDetailModal';
 import { LockScreenOverlay } from './components/shared/LockScreenOverlay';
 import { PortfolioApp } from './data/portfolio';
 import { useDesktopLayout } from './hooks/useDesktopLayout';
+
+const LazySpotlightModal = lazy(() =>
+  import('./components/DesktopOverlays').then((m) => ({ default: m.SpotlightModal })),
+);
+const LazyControlCenter = lazy(() =>
+  import('./components/control-center/ControlCenter').then((m) => ({
+    default: m.ControlCenter,
+  })),
+);
+const LazyAppDetailModal = lazy(() =>
+  import('./components/shared/AppDetailModal').then((m) => ({
+    default: m.AppDetailModal,
+  })),
+);
 
 export default function App() {
   const [reducedMotion, setReducedMotion] = useState<boolean>(() => {
@@ -57,11 +66,7 @@ export default function App() {
     resetLayout,
   } = useDesktopLayout();
 
-  const [cursorState, setCursorState] = useState({
-    x: 0,
-    y: 0,
-    isDefaultPos: true,
-  });
+  const [cursorOverIframe, setCursorOverIframe] = useState(false);
 
   useEffect(() => {
     const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -323,24 +328,15 @@ export default function App() {
         setControlCenterOpen(false);
       }}
       onPointerMove={(e) => {
-        if (e.pointerType === 'mouse') {
-          setCursorState({
-            x: e.clientX,
-            y: e.clientY,
-            isDefaultPos: false,
-          });
-          if (isFullScreen) {
-            if (e.clientY <= 18) {
-              setTopNavVisible(true);
-            } else if (e.clientY > 72 && !activeMenu && !controlCenterOpen) {
-              setTopNavVisible(false);
-            }
+        if (e.pointerType === 'mouse' && isFullScreen) {
+          if (e.clientY <= 18) {
+            setTopNavVisible(true);
+          } else if (e.clientY > 72 && !activeMenu && !controlCenterOpen) {
+            setTopNavVisible(false);
           }
         }
       }}
-      className={`relative h-screen w-screen overflow-hidden ${
-        !cursorState.isDefaultPos ? 'custom-cursor-active' : ''
-      }`}
+      className="relative h-screen w-screen overflow-hidden"
     >
       {/* 3D React Three Fiber macOS Gradient Wave Wallpaper */}
       <WallpaperScene brightness={brightness} />
@@ -390,74 +386,81 @@ export default function App() {
       />
 
       {/* Interactive Overlays */}
-      <SpotlightModal
-        open={spotlightOpen}
-        onClose={() => setSpotlightOpen(false)}
-        onLaunchApp={handleOpenApp}
-        reducedMotion={reducedMotion}
-      />
+      <Suspense fallback={null}>
+        {spotlightOpen && (
+          <LazySpotlightModal
+            open={spotlightOpen}
+            onClose={() => setSpotlightOpen(false)}
+            onLaunchApp={handleOpenApp}
+            reducedMotion={reducedMotion}
+          />
+        )}
 
-      <ControlCenter
-        open={controlCenterOpen}
-        variant="desktop"
-        onClose={() => setControlCenterOpen(false)}
-        brightness={brightness}
-        onBrightnessChange={setBrightness}
-        reducedMotion={reducedMotion}
-      />
+        {controlCenterOpen && (
+          <LazyControlCenter
+            open={controlCenterOpen}
+            variant="desktop"
+            onClose={() => setControlCenterOpen(false)}
+            brightness={brightness}
+            onBrightnessChange={setBrightness}
+            reducedMotion={reducedMotion}
+          />
+        )}
 
-      {/* Separate Desktop App Windows (each app opens in its own independent window) */}
-      {openAppIds
-        .filter((id) => !minimizedAppIds.includes(id))
-        .map((id, index) => {
-          const isFocused = activeAppId === id && !customWindow;
-          return (
-            <AppDetailModal
-              key={id}
-              appId={id}
-              onClose={() => handleCloseApp(id)}
-              onMinimize={() => handleMinimizeApp(id)}
-              onToggleFullScreen={() => {
-                setActiveAppId(id);
-                toggleFullScreen();
-              }}
-              isDesktopMode
-              isFullScreen={isFullScreen && isFocused}
-              topNavVisible={effectiveTopNavVisible}
-              windowPos={windowPositions[id] ?? null}
-              onWindowMove={(pos) =>
-                setWindowPositions((prev) => ({ ...prev, [id]: pos }))
-              }
-              zIndex={isFullScreen && isFocused ? 48 : isFocused ? 46 : 45}
-              onFocus={() => {
-                setCustomWindow(null);
-                setActiveAppId(id);
-              }}
-              cascadeIndex={index}
-              reducedMotion={reducedMotion}
-            />
-          );
-        })}
+        {/* Separate Desktop App Windows (each app opens in its own independent window) */}
+        {openAppIds
+          .filter((id) => !minimizedAppIds.includes(id))
+          .map((id, index) => {
+            const isFocused = activeAppId === id && !customWindow;
+            return (
+              <LazyAppDetailModal
+                key={id}
+                appId={id}
+                onClose={() => handleCloseApp(id)}
+                onMinimize={() => handleMinimizeApp(id)}
+                onToggleFullScreen={() => {
+                  setActiveAppId(id);
+                  toggleFullScreen();
+                }}
+                isDesktopMode
+                isFullScreen={isFullScreen && isFocused}
+                topNavVisible={effectiveTopNavVisible}
+                windowPos={windowPositions[id] ?? null}
+                onWindowMove={(pos) =>
+                  setWindowPositions((prev) => ({ ...prev, [id]: pos }))
+                }
+                zIndex={isFullScreen && isFocused ? 48 : isFocused ? 46 : 45}
+                onFocus={() => {
+                  setCustomWindow(null);
+                  setActiveAppId(id);
+                }}
+                onIframeHoverChange={setCursorOverIframe}
+                cascadeIndex={index}
+                reducedMotion={reducedMotion}
+              />
+            );
+          })}
 
-      {customWindow && (
-        <AppDetailModal
-          appId={null}
-          customWindow={customWindow}
-          onClose={() => {
-            setCustomWindow(null);
-            setIsFullScreen(false);
-            setTopNavVisible(true);
-          }}
-          onToggleFullScreen={toggleFullScreen}
-          isDesktopMode
-          isFullScreen={isFullScreen}
-          topNavVisible={effectiveTopNavVisible}
-          windowPos={windowPos}
-          onWindowMove={setWindowPosition}
-          zIndex={47}
-          reducedMotion={reducedMotion}
-        />
-      )}
+        {customWindow && (
+          <LazyAppDetailModal
+            appId={null}
+            customWindow={customWindow}
+            onClose={() => {
+              setCustomWindow(null);
+              setIsFullScreen(false);
+              setTopNavVisible(true);
+            }}
+            onToggleFullScreen={toggleFullScreen}
+            isDesktopMode
+            isFullScreen={isFullScreen}
+            topNavVisible={effectiveTopNavVisible}
+            windowPos={windowPos}
+            onWindowMove={setWindowPosition}
+            zIndex={47}
+            reducedMotion={reducedMotion}
+          />
+        )}
+      </Suspense>
 
       {/* Transparent Lock Screen across Desktop (smooth unlock on click anywhere) */}
       <LockScreenOverlay
@@ -466,12 +469,8 @@ export default function App() {
         reducedMotion={reducedMotion}
       />
 
-      {/* macOS Pointer Cursor (always above lock screen, popups & menus) */}
-      <MacCursor
-        x={cursorState.x}
-        y={cursorState.y}
-        isDefaultPos={cursorState.isDefaultPos}
-      />
+      {/* macOS Pointer Cursor (always above lock screen, popups & menus; hidden over iframes) */}
+      <MacCursor hidden={cursorOverIframe} />
     </main>
   );
 }

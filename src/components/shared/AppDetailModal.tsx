@@ -28,6 +28,7 @@ interface AppDetailModalProps {
   zIndex?: number;
   onFocus?: () => void;
   cascadeIndex?: number;
+  onIframeHoverChange?: (hovering: boolean) => void;
 }
 
 function getCenteredWindowPos(width = 580, height = 480, cascadeIndex = 0): Point2D {
@@ -54,6 +55,7 @@ export function AppDetailModal({
   zIndex = 45,
   onFocus,
   cascadeIndex = 0,
+  onIframeHoverChange,
 }: AppDetailModalProps) {
   const appMeta = appId ? PORTFOLIO_APPS.find((a) => a.id === appId) : null;
   const content = appId ? APP_RICH_CONTENT[appId] : null;
@@ -334,7 +336,11 @@ export function AppDetailModal({
                     ? 'Aswin Sajan — Works Portfolio'
                     : 'Aswin Sajan CV'
                 }
-                className="h-full w-full flex-1 border-0 bg-white"
+                onPointerEnter={() => onIframeHoverChange?.(true)}
+                onPointerLeave={() => onIframeHoverChange?.(false)}
+                className={`h-full w-full flex-1 border-0 bg-white ${
+                  draggingWindow ? 'pointer-events-none' : ''
+                }`}
               />
             </div>
           ) : (
